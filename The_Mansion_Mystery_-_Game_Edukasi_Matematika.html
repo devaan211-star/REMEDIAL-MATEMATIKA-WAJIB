@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE MANSION MYSTERY: Kode Sang Kolektor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk Ikon Detektif -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Cinzel (Judul Misteri) & Inter (Teks) & JetBrains Mono (Kode) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        noir: {
+                            950: '#07090e',
+                            900: '#0f131c',
+                            800: '#181e2c',
+                            700: '#242d40',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(225, 29, 72, 0.07) 0%, transparent 45%),
+                linear-gradient(to bottom, rgba(15, 19, 28, 0.9), rgba(7, 9, 14, 0.98));
+            min-height: 100vh;
+        }
+
+        .paper-texture {
+            background: linear-gradient(145deg, #131824 0%, #0d111a 100%);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .math-box {
+            background: rgba(7, 9, 14, 0.75);
+            border-left: 3px solid #f59e0b;
+        }
+
+        .evidence-stamp {
+            border: 2px dashed rgba(245, 158, 11, 0.45);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.4)); }
+            50% { filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.85)); }
+        }
+        .glow-amber {
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+
+        @media print {
+            body { background: white !important; color: black !important; }
+            .no-print { display: none !important; }
+            #certificate-card {
+                border: 3px solid #b45309 !important;
+                background: #fffbeb !important;
+                color: #1e293b !important;
+                box-shadow: none !important;
+            }
+            #certificate-card * { color: #1e293b !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-200 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Wrapper Utama -->
+    <div id="app" class="min-h-screen flex flex-col">
+
+        <!-- Header / Top Bar Navigasi & Status Detektif -->
+        <header class="no-print sticky top-0 z-40 bg-noir-950/90 backdrop-blur-md border-b border-amber-500/20 px-4 py-3">
+            <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+                        <i class="fa-solid fa-magnifying-glass-chart text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-base sm:text-lg font-bold tracking-wider text-amber-400 leading-tight">
+                            THE MANSION MYSTERY
+                        </h1>
+                        <p class="text-[11px] text-slate-400 tracking-wide">Kaidah Pencacahan • Kasus #042</p>
+                    </div>
+                </div>
+
+                <!-- Status Nyawa, Skor & Tombol Bantu -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Indikator Skor & Kesempatan (Muncul saat investigasi) -->
+                    <div id="hud-stats" class="hidden items-center gap-2 sm:gap-3 bg-noir-800/90 border border-slate-700/80 px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                        <div class="flex items-center gap-1.5 text-rose-400 font-semibold" title="Sisa Kesempatan Investigasi">
+                            <i class="fa-solid fa-heart"></i>
+                            <span id="hud-lives">3</span>
+                        </div>
+                        <span class="text-slate-600">|</span>
+                        <div class="flex items-center gap-1.5 text-amber-400 font-mono font-bold" title="Poin Detektif">
+                            <i class="fa-solid fa-star"></i>
+                            <span id="hud-score">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Daftar Tersangka -->
+                    <button onclick="toggleSuspectModal(true)" class="flex items-center gap-2 bg-slate-800/90 hover:bg-slate-800 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-md active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-users-viewfinder text-rose-400"></i>
+                        <span class="hidden sm:inline">Tersangka</span>
+                    </button>
+
+                    <!-- Tombol Materi: Buku Saku Detektif -->
+                    <button onclick="toggleClueBook(true)" class="flex items-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-md active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-book-journal-whills text-amber-400"></i>
+                        <span>Buku Saku Materi</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+            <!-- ===================================================================== -->
+            <!-- UNSUR 1: TUJUAN PEMBELAJARAN (BRIEFING MISI / SURAT TUGAS DETEKTIF)   -->
+            <!-- ===================================================================== -->
+            <section id="screen-briefing" class="animate-fade-in">
+                <div class="paper-texture rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                    <!-- Stempel Rahasia -->
+                    <div class="hidden sm:flex absolute top-6 right-6 rotate-12 border-2 border-rose-500/40 text-rose-400/60 font-mono font-bold px-3 py-1 rounded-lg text-xs tracking-widest uppercase select-none">
+                        RAHASIA • KASUS #042
+                    </div>
+
+                    <div class="flex items-center gap-2 text-amber-400 font-mono text-xs uppercase tracking-widest mb-2">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>Unsur 1: Tujuan Pembelajaran & Briefing Misi</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-5">
+                        Surat Tugas Detektif: Misteri "Air Mata Nusantara"
+                    </h2>
+
+                    <!-- Visual Ilustrasi Mansion & Kotak Berlian yang Kosong -->
+                    <div class="bg-noir-950 border border-slate-800 rounded-2xl p-4 mb-6 relative overflow-hidden">
+                        <svg viewBox="0 0 800 220" class="w-full h-auto rounded-xl">
+                            <defs>
+                                <radialGradient id="spotlight" cx="50%" cy="30%" r="60%">
+                                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/>
+                                    <stop offset="100%" stop-color="#07090e" stop-opacity="0"/>
+                                </radialGradient>
+                                <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/>
+                                    <stop offset="100%" stop-color="#0284c7" stop-opacity="0.05"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Latar Aula Malam -->
+                            <rect width="800" height="220" fill="#090d16"/>
+                            <rect width="800" height="220" fill="url(#spotlight)"/>
+                            <!-- Jendela Gotik & Kilat Petir -->
+                            <path d="M120 180 L120 60 Q160 20 200 60 L200 180 Z" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+                            <path d="M600 180 L600 60 Q640 20 680 60 L680 180 Z" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+                            <polyline points="155,45 140,95 165,95 145,150" fill="none" stroke="#fbbf24" stroke-width="2.5" opacity="0.8"/>
+                            <!-- Lantai & Karpet Merah -->
+                            <polygon points="280,220 340,165 460,165 520,220" fill="#881337" opacity="0.7"/>
+                            <!-- Pilar Pedestal Tengah -->
+                            <rect x="355" y="135" width="90" height="75" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                            <rect x="345" y="128" width="110" height="10" rx="2" fill="#334155"/>
+                            <!-- Kotak Kaca Pecah / Terbuka (Berlian Hilang) -->
+                            <rect x="362" y="68" width="76" height="60" fill="url(#glassGrad)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 3"/>
+                            <!-- Bantal Beludru Kosong & Tanda Tanya -->
+                            <ellipse cx="400" cy="122" rx="24" ry="6" fill="#be123c"/>
+                            <text x="400" y="106" text-anchor="middle" fill="#fbbf24" font-family="Cinzel, serif" font-size="28" font-weight="bold" class="glow-amber">?</text>
+                            <!-- Garis Polisi Kuning -->
+                            <line x1="0" y1="195" x2="800" y2="175" stroke="#f59e0b" stroke-width="6" opacity="0.85"/>
+                            <line x1="0" y1="195" x2="800" y2="175" stroke="#000000" stroke-width="6" stroke-dasharray="18 18" opacity="0.85"/>
+                            <!-- Label Caption -->
+                            <rect x="250" y="14" width="300" height="24" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.4"/>
+                            <text x="400" y="30" text-anchor="middle" fill="#fcd34d" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">TKP UTAMA: KOTAK BERLIAN KOSONG</text>
+                        </svg>
+                    </div>
+
+                    <!-- Pengantar Cerita -->
+                    <div class="bg-noir-950/70 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6 text-slate-300 text-sm sm:text-base leading-relaxed space-y-2.5">
+                        <p>
+                            <strong class="text-amber-400">Panggilan Darurat dari Blackwood Manor!</strong> Malam ini, di tengah badai petir yang memutus jembatan akses keluar, berlian legendaris <em>"Air Mata Nusantara"</em> lenyap saat lampu mansion padam selama 3 menit.
+                        </p>
+                        <p>
+                            Pelaku meninggalkan teka-teki matematis di setiap ruangan. Gunakan konsep <strong>Kaidah Pencacahan (Faktorial, Permutasi, dan Kombinasi)</strong> untuk membuka bukti dan menangkap pelakunya!
+                        </p>
+                    </div>
+
+                    <!-- Kotak Tujuan Pembelajaran -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <span>Tujuan Pembelajaran (Target Investigasi)</span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-noir-800/70 border border-slate-700/70 rounded-xl p-3.5 flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</span>
+                                <p class="text-xs sm:text-sm text-slate-300">Memahami aturan perkalian dan notasi <strong>Faktorial (n!)</strong> untuk memulihkan urutan sistem.</p>
+                            </div>
+                            <div class="bg-noir-800/70 border border-slate-700/70 rounded-xl p-3.5 flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</span>
+                                <p class="text-xs sm:text-sm text-slate-300">Menyelesaikan masalah <strong>Permutasi</strong> (biasa & siklis) pada kode brankas dan posisi duduk.</p>
+                            </div>
+                            <div class="bg-noir-800/70 border border-slate-700/70 rounded-xl p-3.5 flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
+                                <p class="text-xs sm:text-sm text-slate-300">Menyelesaikan masalah <strong>Kombinasi</strong> (tanpa urutan) untuk menganalisis komplotan pelaku.</p>
+                            </div>
+                            <div class="bg-noir-800/70 border border-slate-700/70 rounded-xl p-3.5 flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">4</span>
+                                <p class="text-xs sm:text-sm text-slate-300">Menarik kesimpulan logis berdasarkan bukti matematis untuk mengungkap dalang pencurian.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Identitas Detektif -->
+                    <div class="evidence-stamp rounded-xl p-4 sm:p-5 bg-noir-950/50 mb-6">
+                        <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-id-badge text-amber-400"></i>
+                            <span>Registrasi Identitas Detektif</span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="input-name" class="block text-xs text-slate-400 mb-1.5">Nama Lengkap Siswa *</label>
+                                <input type="text" id="input-name" placeholder="Contoh: Raka Pratama" class="w-full bg-noir-900 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition">
+                            </div>
+                            <div>
+                                <label for="input-class" class="block text-xs text-slate-400 mb-1.5">Kelas / Kelompok *</label>
+                                <input type="text" id="input-class" placeholder="Contoh: XII IPA 2" class="w-full bg-noir-900 border border-slate-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition">
+                            </div>
+                        </div>
+                        <p id="briefing-error" class="hidden text-rose-400 text-xs mt-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>Harap isi Nama Lengkap dan Kelas terlebih dahulu sebelum memulai misi!</span>
+                        </p>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <button onclick="toggleClueBook(true)" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-700 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 text-sm font-medium transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Buka Buku Saku Materi</span>
+                        </button>
+                        <button onclick="startPrologue()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Masuk ke Blackwood Manor</span>
+                            <i class="fa-solid fa-door-open"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- PROLOG CERITA INTERAKTIF & POTRET 5 TERSANGKA UTAMA                   -->
+            <!-- ===================================================================== -->
+            <section id="screen-prologue" class="hidden animate-fade-in">
+                <div class="paper-texture rounded-2xl p-6 sm:p-8 space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs font-mono text-amber-400 uppercase tracking-widest">Prolog Cerita • 21.05 WIB</span>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">Malam Badai di Blackwood Manor</h2>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl">
+                            <i class="fa-solid fa-cloud-bolt"></i>
+                        </div>
+                    </div>
+
+                    <!-- Narasi Kronologi -->
+                    <div class="bg-noir-950/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center gap-2 text-xs font-mono text-rose-400">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                            <span>REKONSTRUKSI KRONOLOGI</span>
+                        </div>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            Tepat pukul <strong>21.00 WIB</strong>, percikan api menyambar dari ruang panel listrik—lampu seluruh mansion padam total selama <strong>3 menit</strong>. Ketika generator menyala, berlian <strong>"Air Mata Nusantara"</strong> telah raib!
+                        </p>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Karena badai memutus jembatan utama, tidak ada seorang pun yang bisa meninggalkan mansion. Pelakunya pasti berada di antara <strong>5 tamu VIP</strong> berikut ini!
+                        </p>
+
+                        <!-- Dialog Kepala Pelayan -->
+                        <div class="bg-noir-900 border-l-4 border-amber-500 rounded-r-xl p-4 flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg shrink-0">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-amber-400">Kepala Pelayan Sebastian:</p>
+                                <p class="text-xs sm:text-sm text-slate-300 italic mt-0.5">
+                                    "Selamat datang, Detektif <span id="prologue-detective-name" class="text-white font-semibold not-italic"></span>! Semua pintu keluar sudah saya kunci. Periksa berkas potret kelima tersangka di bawah ini sebelum kita memeriksa Ruang Panel Listrik."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Visual Potret 5 Tersangka Utama -->
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Berkas Potret 5 Tersangka Utama</span>
+                        </h3>
+                        <div id="suspects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            <!-- Diisi otomatis dengan SVG Potret Karakter oleh JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tombol Lanjut ke Babak 1 -->
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800">
+                        <p class="text-xs text-slate-400">
+                            <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i>
+                            Profil tersangka bisa dibuka kapan saja lewat tombol <strong>Tersangka</strong> di pojok kanan atas.
+                        </p>
+                        <button onclick="enterInvestigationScene()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Mulai Babak 1: Ruang Panel Listrik</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- UNSUR 3: LATIHAN SOAL / LATSAL (INVESTIGASI TKP & VISUAL ADEGAN)      -->
+            <!-- ===================================================================== -->
+            <section id="screen-investigation" class="hidden animate-fade-in">
+                <!-- Progress Stepper TKP -->
+                <div class="mb-5">
+                    <div class="flex items-center justify-between text-xs text-slate-400 mb-2 font-mono">
+                        <span id="tkp-progress-label">BABAK 1 DARI 4</span>
+                        <span id="tkp-topic-badge" class="text-amber-400 font-semibold">TOPIK: FAKTORIAL</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-noir-800 rounded-full overflow-hidden border border-slate-800">
+                        <div id="tkp-progress-bar" class="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-500" style="width: 25%"></div>
+                    </div>
+                </div>
+
+                <!-- Kartu Kasus TKP -->
+                <div class="paper-texture rounded-2xl p-5 sm:p-8">
+                    <!-- Header TKP -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800">
+                        <div class="flex items-center gap-3.5">
+                            <div id="tkp-icon-box" class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl shrink-0">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div>
+                                <span id="tkp-subtitle" class="text-xs font-mono text-amber-400 uppercase tracking-wider">Babak 1 • Ruang Panel Listrik</span>
+                                <h2 id="tkp-title" class="font-serif text-xl sm:text-2xl font-bold text-white">Sabotase Kabel & Rekaman CCTV</h2>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Hint -->
+                        <button id="btn-hint" onclick="toggleHint()" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-300 text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-lightbulb text-blue-400"></i>
+                            <span>Petunjuk (-10 Poin)</span>
+                        </button>
+                    </div>
+
+                    <!-- VISUAL ILUSTRASI INTERAKTIF KHUSUS TIAP TKP -->
+                    <div id="tkp-visual-scene" class="bg-noir-950 border border-slate-800 rounded-2xl p-3 sm:p-4 mb-5 overflow-hidden">
+                        <!-- Diisi SVG visual adegan dinamis oleh JS -->
+                    </div>
+
+                    <!-- Adegan Dialog Saksi -->
+                    <div class="bg-noir-900/90 border-l-4 border-amber-500 rounded-r-xl p-4 mb-5 flex items-start gap-3.5">
+                        <div id="tkp-speaker-icon" class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <div>
+                            <p id="tkp-speaker-name" class="text-xs font-bold text-amber-400 uppercase tracking-wide">Kesaksian Saksi:</p>
+                            <p id="tkp-dialogue-text" class="text-xs sm:text-sm text-slate-200 italic mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- Narasi Bukti & Pertanyaan -->
+                    <div class="bg-noir-950/80 border border-slate-800/90 rounded-xl p-4 sm:p-5 mb-6">
+                        <div class="flex items-center gap-2 text-xs font-mono text-slate-400 mb-2">
+                            <i class="fa-solid fa-magnifying-glass text-amber-500"></i>
+                            <span>ANALISIS BUKTI TKP</span>
+                        </div>
+                        <p id="tkp-story" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4"></p>
+                        
+                        <div class="math-box p-4 rounded-r-xl">
+                            <p class="text-xs font-mono text-amber-400 uppercase mb-1">Teka-Teki Kode yang Harus Dipecahkan:</p>
+                            <p id="tkp-question" class="text-white font-medium text-sm sm:text-base leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- Kotak Hint -->
+                    <div id="tkp-hint-box" class="hidden mb-6 bg-blue-950/40 border border-blue-500/30 rounded-xl p-4 text-xs sm:text-sm text-blue-200 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-info text-blue-400 text-base mt-0.5"></i>
+                        <div>
+                            <strong class="block text-blue-300 mb-1">Analisis Petunjuk:</strong>
+                            <span id="tkp-hint-text"></span>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Jawaban -->
+                    <div class="mb-6">
+                        <p class="text-xs text-slate-400 mb-3 font-medium">Pilih hasil perhitungan yang paling tepat untuk membuka kunci bukti:</p>
+                        <div id="tkp-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Feedback Salah -->
+                    <div id="tkp-wrong-feedback" class="hidden mb-6 bg-rose-950/50 border border-rose-500/40 rounded-xl p-4 text-rose-200 text-xs sm:text-sm flex items-start gap-3">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-400 text-lg mt-0.5"></i>
+                        <div>
+                            <strong class="block text-rose-300 mb-1">Kode Salah! Sistem Keamanan Berbunyi!</strong>
+                            <p>Periksa kembali rumus pada <strong>Buku Saku Materi</strong>. Kesempatan investigasi Anda berkurang 1.</p>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Benar & Pembahasan -->
+                    <div id="tkp-success-feedback" class="hidden animate-fade-in bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-5">
+                        <div class="flex items-start gap-3 mb-4">
+                            <div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-key"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-emerald-300 text-sm sm:text-base">Kunci Terbuka! Bukti Baru Ditemukan:</h4>
+                                <p id="tkp-clue-unlocked" class="text-xs sm:text-sm text-white font-medium mt-1 bg-emerald-900/40 border border-emerald-500/30 p-3 rounded-lg"></p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-noir-950/80 border border-emerald-500/20 rounded-xl p-4 mb-4">
+                            <p class="text-xs font-mono text-amber-400 uppercase mb-1.5">Pembahasan Matematis:</p>
+                            <div id="tkp-explanation" class="text-xs sm:text-sm text-slate-300 space-y-1.5 leading-relaxed"></div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button id="btn-next-tkp" onclick="nextTkp()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20">
+                                <span>Lanjut ke Babak Berikutnya</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- BABAK KLIMAKS: SIDANG INTEROGASI & PENUDUHAN PELAKU UTAMA             -->
+            <!-- ===================================================================== -->
+            <section id="screen-deduction" class="hidden animate-fade-in">
+                <div class="paper-texture rounded-2xl p-6 sm:p-8 space-y-6">
+                    <div class="border-b border-slate-800 pb-4">
+                        <span class="text-xs font-mono text-rose-400 uppercase tracking-widest">Babak Klimaks • Aula Utama Blackwood Manor</span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">Saatnya Mengungkap Dalang Pencurian!</h2>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
+                            Seluruh tamu VIP telah dikumpulkan di aula utama. Tinjau kembali <strong>4 petunjuk kunci</strong> yang berhasil Anda kumpulkan dari perhitungan matematis tadi, lalu tunjuk siapa pasangan komplotan yang mencuri berlian <em>"Air Mata Nusantara"</em>!
+                        </p>
+                    </div>
+
+                    <!-- Papan Ringkasan 4 Bukti Terkumpul -->
+                    <div class="bg-noir-950/80 border border-amber-500/30 rounded-xl p-4 sm:p-5">
+                        <h3 class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                            <span>Papan Bukti Investigasi (4 Fakta Terverifikasi)</span>
+                        </h3>
+                        <ul id="collected-clues-list" class="space-y-2.5 text-xs sm:text-sm text-slate-200"></ul>
+                    </div>
+
+                    <!-- Pilihan Pasangan Tersangka yang Dituduh -->
+                    <div>
+                        <p class="text-sm font-bold text-white mb-3">Siapakah pasangan pelaku yang harus ditangkap?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="accuse-options">
+                            <button onclick="submitAccusation('wrong1', this)" class="accuse-btn text-left p-4 rounded-xl bg-noir-900 hover:bg-noir-800 border border-slate-700 hover:border-amber-500/60 transition cursor-pointer">
+                                <span class="block font-bold text-white text-sm">A. Lady Evelyn & Chef Marco</span>
+                                <span class="text-xs text-slate-400">Alasan: Keduanya berada di dekat dapur dan aula saat lampu padam.</span>
+                            </button>
+                            <button onclick="submitAccusation('wrong2', this)" class="accuse-btn text-left p-4 rounded-xl bg-noir-900 hover:bg-noir-800 border border-slate-700 hover:border-amber-500/60 transition cursor-pointer">
+                                <span class="block font-bold text-white text-sm">B. Baron Viktor & Dr. Julian</span>
+                                <span class="text-xs text-slate-400">Alasan: Keduanya duduk berdampingan di meja bundar VIP.</span>
+                            </button>
+                            <button onclick="submitAccusation('correct', this)" class="accuse-btn text-left p-4 rounded-xl bg-noir-900 hover:bg-noir-800 border border-slate-700 hover:border-amber-500/60 transition cursor-pointer">
+                                <span class="block font-bold text-white text-sm">C. Dr. Julian & Nona Clara</span>
+                                <span class="text-xs text-slate-400">Alasan: Nona Clara mengetahui kode brankas & mematikan panel listrik, sementara Dr. Julian menukar berlian asli di dekat kotak kaca.</span>
+                            </button>
+                            <button onclick="submitAccusation('wrong3', this)" class="accuse-btn text-left p-4 rounded-xl bg-noir-900 hover:bg-noir-800 border border-slate-700 hover:border-amber-500/60 transition cursor-pointer">
+                                <span class="block font-bold text-white text-sm">D. Baron Viktor & Lady Evelyn</span>
+                                <span class="text-xs text-slate-400">Alasan: Keduanya sama-sama mengincar warisan keluarga Blackwood.</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Salah Tuduh -->
+                    <div id="accuse-wrong-box" class="hidden bg-rose-950/50 border border-rose-500/40 rounded-xl p-4 text-xs sm:text-sm text-rose-200 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-xmark text-rose-400 text-lg mt-0.5"></i>
+                        <div>
+                            <strong class="text-rose-300 block mb-0.5">Tuduhan Kurang Tepat!</strong>
+                            <span>Perhatikan kembali bukti brankas (hanya orang dalam yang tahu kode kartu Lord Arthur) dan posisi duduk di meja bundar. Coba analisis lagi! (-5 Poin)</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- ADEGAN PENGUNGKAPAN PELAKU (CASE SOLVED TRANSITION)                   -->
+            <!-- ===================================================================== -->
+            <section id="screen-solved" class="hidden animate-fade-in">
+                <div class="paper-texture rounded-2xl p-6 sm:p-8 text-center">
+                    <div class="w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-400 text-3xl mx-auto mb-4 shadow-lg shadow-amber-500/20">
+                        <i class="fa-solid fa-handcuffs"></i>
+                    </div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold tracking-widest uppercase mb-3">
+                        KASUS TERPECAHKAN • CASE CLOSED
+                    </span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-3">
+                        Pengakuan Pelaku: Dr. Julian & Nona Clara!
+                    </h2>
+                    <div class="bg-noir-950/80 border border-slate-800 rounded-xl p-5 max-w-2xl mx-auto text-left text-slate-300 text-xs sm:text-sm leading-relaxed space-y-2.5 mb-6">
+                        <p>
+                            Terkepung oleh bukti matematis yang tak terbantahkan, <strong class="text-amber-400">Nona Clara</strong> akhirnya mengaku bahwa dialah yang menyabotase 5 sekring panel listrik dan menggunakan kartu kode untuk membuka brankas ruang kerja.
+                        </p>
+                        <p>
+                            Sementara itu, <strong class="text-amber-400">Dr. Julian</strong>—yang duduk di posisi strategis dekat kotak kaca—memanfaatkan kegelapan selama 3 menit untuk menukar berlian asli <em>"Air Mata Nusantara"</em> dan menyembunyikannya di ruang penyimpanan bawah tanah. Berlian berhasil diamankan kembali!
+                        </p>
+                    </div>
+
+                    <div class="bg-noir-950/80 border border-slate-800 rounded-xl p-4 max-w-md mx-auto mb-6">
+                        <p class="text-xs text-slate-400 mb-1">Skor Investigasi Sementara Anda:</p>
+                        <p id="solved-score-preview" class="font-mono text-3xl font-bold text-amber-400">100 Poin</p>
+                    </div>
+
+                    <button onclick="goToReflection()" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition inline-flex items-center gap-2 cursor-pointer">
+                        <span>Lanjut ke Unsur 4: Refleksi Akhir</span>
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- UNSUR 4: REFLEKSI (LAPORAN AKHIR KASUS / EVALUASI DETEKTIF)           -->
+            <!-- ===================================================================== -->
+            <section id="screen-reflection" class="hidden animate-fade-in">
+                <div class="paper-texture rounded-2xl p-6 sm:p-8">
+                    <div class="flex items-center gap-2 text-amber-400 font-mono text-xs uppercase tracking-widest mb-2">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Unsur 4: Refleksi Pembelajaran</span>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-2">
+                        Laporan Evaluasi Kinerja Detektif
+                    </h2>
+                    <p class="text-slate-400 text-xs sm:text-sm mb-6">
+                        Lengkapi refleksi singkat di bawah ini untuk menerbitkan Sertifikat Lencana Detektif Anda.
+                    </p>
+
+                    <!-- Self-Assessment Pemahaman Materi -->
+                    <div class="bg-noir-950/70 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6 space-y-4">
+                        <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider">1. Penilaian Pemahaman Mandiri (Klik Bintang 1–5)</h3>
+                        
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+                            <span class="text-sm text-slate-200 font-medium">Konsep Faktorial (n!)</span>
+                            <div class="flex items-center gap-1.5" data-topic="faktorial"></div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+                            <span class="text-sm text-slate-200 font-medium">Konsep Permutasi Biasa & Siklis (Urutan Diperhatikan)</span>
+                            <div class="flex items-center gap-1.5" data-topic="permutasi"></div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span class="text-sm text-slate-200 font-medium">Konsep Kombinasi (Urutan Tidak Diperhatikan)</span>
+                            <div class="flex items-center gap-1.5" data-topic="kombinasi"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pertanyaan Reflektif Terbuka -->
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <label for="refl-q1" class="block text-sm font-semibold text-white mb-1.5">
+                                2. Dari keempat babak investigasi tadi, bagian mana yang menurutmu paling menantang? Mengapa? *
+                            </label>
+                            <textarea id="refl-q1" rows="2" placeholder="Tuliskan pengalaman belajarmu di sini..." class="w-full bg-noir-900 border border-slate-700 focus:border-amber-500 rounded-xl p-3.5 text-sm text-white outline-none transition"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="refl-q2" class="block text-sm font-semibold text-white mb-1.5">
+                                3. Jelaskan dengan bahasamu sendiri: Apa perbedaan utama antara Permutasi (kode brankas) dan Kombinasi (pasangan komplotan)? *
+                            </label>
+                            <textarea id="refl-q2" rows="2" placeholder="Contoh: Pada permutasi urutan diperhatikan, sedangkan pada kombinasi..." class="w-full bg-noir-900 border border-slate-700 focus:border-amber-500 rounded-xl p-3.5 text-sm text-white outline-none transition"></textarea>
+                        </div>
+                    </div>
+
+                    <p id="reflection-error" class="hidden text-rose-400 text-xs mb-4 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>Harap berikan penilaian bintang untuk semua materi dan jawab kedua pertanyaan refleksi!</span>
+                    </p>
+
+                    <button onclick="generateCertificate()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-award text-lg"></i>
+                        <span>Terbitkan Sertifikat & Lencana Detektif</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- SERTIFIKAT & RINGKASAN HASIL AKHIR SISWA                              -->
+            <!-- ===================================================================== -->
+            <section id="screen-certificate" class="hidden animate-fade-in">
+                <div id="certificate-card" class="paper-texture rounded-2xl p-6 sm:p-10 border-2 border-amber-500/50 relative overflow-hidden">
+                    <div class="text-center border-b border-amber-500/30 pb-6 mb-6">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 text-3xl mb-3 shadow-lg">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <p class="font-mono text-xs uppercase tracking-[0.25em] text-amber-400 mb-1">Sertifikat Penyelesaian Misi</p>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-white">THE MANSION MYSTERY</h2>
+                        <p class="text-xs text-slate-400 mt-1">Investigasi Kaidah Pencacahan: Faktorial, Permutasi & Kombinasi</p>
+                    </div>
+
+                    <div class="text-center mb-6">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Diberikan Kepada:</p>
+                        <h3 id="cert-name" class="font-serif text-2xl sm:text-3xl font-bold text-amber-300">Nama Siswa</h3>
+                        <p id="cert-class" class="text-sm text-slate-300 font-mono mt-1">Kelas</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+                        <div class="bg-noir-950/80 border border-slate-800 rounded-xl p-3.5 text-center">
+                            <span class="block text-[11px] text-slate-400 uppercase">Skor Akhir</span>
+                            <span id="cert-score" class="font-mono text-xl font-bold text-amber-400">100</span>
+                        </div>
+                        <div class="bg-noir-950/80 border border-slate-800 rounded-xl p-3.5 text-center">
+                            <span class="block text-[11px] text-slate-400 uppercase">Pangkat Detektif</span>
+                            <span id="cert-rank" class="font-bold text-sm sm:text-base text-emerald-400">Master Detective</span>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 bg-noir-950/80 border border-slate-800 rounded-xl p-3.5 text-center">
+                            <span class="block text-[11px] text-slate-400 uppercase">Tanggal Selesai</span>
+                            <span id="cert-date" class="font-mono text-xs sm:text-sm text-slate-200">-</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-noir-950/70 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm space-y-2.5 mb-6">
+                        <p class="font-bold text-amber-400 uppercase text-xs tracking-wider">Catatan Refleksi Siswa:</p>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Tantangan Terbesar:</span>
+                            <p id="cert-q1" class="text-slate-200 italic">"- "</p>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Kesimpulan Permutasi vs Kombinasi:</span>
+                            <p id="cert-q2" class="text-slate-200 italic">"- "</p>
+                        </div>
+                    </div>
+
+                    <p class="text-center text-[11px] text-slate-400 font-mono">
+                        Silakan ambil tangkapan layar (Screenshot) halaman ini sebagai bukti penyelesaian tugas kepada guru.
+                    </p>
+                </div>
+
+                <!-- Tombol Aksi Akhir -->
+                <div class="no-print flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
+                    <button onclick="window.print()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Cetak / Simpan PDF</span>
+                    </button>
+                    <button onclick="resetGame()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-noir-800 hover:bg-noir-700 border border-slate-700 text-slate-200 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Ulangi Investigasi</span>
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL PROFIL 5 TERSANGKA UTAMA (DAPAT DIBUKA KAPAN SAJA)              -->
+        <!-- ===================================================================== -->
+        <div id="modal-suspects" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-noir-900 border border-amber-500/40 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-fade-in">
+                <div class="flex items-center justify-between p-4 sm:p-5 border-b border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                            <i class="fa-solid fa-users-viewfinder"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-white">Berkas Potret 5 Tersangka</h3>
+                            <p class="text-xs text-slate-400">Catatan Alibi & Motif Tamu VIP</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSuspectModal(false)" class="w-9 h-9 rounded-xl bg-noir-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition cursor-pointer">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <div id="modal-suspects-list" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+                <div class="p-4 border-t border-slate-800 flex justify-end">
+                    <button onclick="toggleSuspectModal(false)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+                        Tutup Berkas
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- UNSUR 2: MATERI (MODAL BUKU SAKU DETEKTIF / CLUE BOOK)                -->
+        <!-- ===================================================================== -->
+        <div id="modal-cluebook" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-noir-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-fade-in">
+                <!-- Header Modal -->
+                <div class="flex items-center justify-between p-4 sm:p-5 border-b border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                            <i class="fa-solid fa-book-journal-whills"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-bold text-base sm:text-lg text-white">Unsur 2: Buku Saku Materi Detektif</h3>
+                            <p class="text-xs text-slate-400">Panduan Rumus Kaidah Pencacahan</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleClueBook(false)" class="w-9 h-9 rounded-xl bg-noir-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center transition cursor-pointer">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Tab Navigasi Materi -->
+                <div class="flex border-b border-slate-800 bg-noir-950/60 px-4 pt-2 gap-2 overflow-x-auto">
+                    <button onclick="switchMaterialTab('tab-faktorial')" id="btn-tab-faktorial" class="mat-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-amber-500 text-amber-400 whitespace-nowrap cursor-pointer">
+                        1. Faktorial (n!)
+                    </button>
+                    <button onclick="switchMaterialTab('tab-permutasi')" id="btn-tab-permutasi" class="mat-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+                        2. Permutasi (P)
+                    </button>
+                    <button onclick="switchMaterialTab('tab-kombinasi')" id="btn-tab-kombinasi" class="mat-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+                        3. Kombinasi (C)
+                    </button>
+                </div>
+
+                <!-- Isi Materi -->
+                <div class="p-5 overflow-y-auto space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <!-- Tab 1: Faktorial -->
+                    <div id="tab-faktorial" class="mat-tab-content space-y-3">
+                        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5">
+                            <h4 class="font-bold text-amber-300 mb-1">Definisi Faktorial</h4>
+                            <p class="text-xs sm:text-sm">Faktorial dari bilangan bulat positif <strong>n</strong> (dilambangkan <strong>n!</strong>) adalah hasil perkalian semua bilangan bulat positif dari 1 sampai n.</p>
+                        </div>
+                        <div class="math-box p-4 rounded-r-xl font-mono text-xs sm:text-sm text-amber-200">
+                            n! = n × (n - 1) × (n - 2) × ... × 3 × 2 × 1<br>
+                            Catatan Khusus: 0! = 1 dan 1! = 1
+                        </div>
+                        <div class="bg-noir-950 border border-slate-800 rounded-xl p-3.5">
+                            <p class="text-xs font-bold text-emerald-400 uppercase mb-1">Contoh Kasus Detektif:</p>
+                            <p class="text-xs sm:text-sm">Ada 4 berkas bukti berbeda yang akan disusun berjajar di rak. Banyak susunan yang mungkin adalah:<br>
+                            <span class="font-mono text-amber-300">4! = 4 × 3 × 2 × 1 = 24 susunan.</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Permutasi -->
+                    <div id="tab-permutasi" class="mat-tab-content hidden space-y-3">
+                        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5">
+                            <h4 class="font-bold text-amber-300 mb-1">Kata Kunci: URUTAN DIPERHATIKAN!</h4>
+                            <p class="text-xs sm:text-sm">Gunakan permutasi jika susunan <strong>AB dianggap berbeda dengan BA</strong>. Contoh: Kode PIN brankas, posisi juara, jabatan ketua-sekretaris, dan posisi duduk.</p>
+                        </div>
+                        <div class="math-box p-4 rounded-r-xl font-mono text-xs sm:text-sm text-amber-200 space-y-2">
+                            <div>• <strong>Permutasi r unsur dari n unsur:</strong><br> ₙPᵣ = n! / (n - r)!</div>
+                            <div>• <strong>Permutasi Siklis (Melingkar):</strong><br> P_siklis = (n - 1)!</div>
+                        </div>
+                        <div class="bg-noir-950 border border-slate-800 rounded-xl p-3.5">
+                            <p class="text-xs font-bold text-emerald-400 uppercase mb-1">Contoh Kasus Detektif:</p>
+                            <p class="text-xs sm:text-sm">Membuat PIN 2 angka berbeda dari angka {1, 2, 3, 4}:<br>
+                            <span class="font-mono text-amber-300">₄P₂ = 4! / (4 - 2)! = (4 × 3 × 2!) / 2! = 12 PIN.</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Kombinasi -->
+                    <div id="tab-kombinasi" class="mat-tab-content hidden space-y-3">
+                        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5">
+                            <h4 class="font-bold text-amber-300 mb-1">Kata Kunci: URUTAN TIDAK DIPERHATIKAN!</h4>
+                            <p class="text-xs sm:text-sm">Gunakan kombinasi jika kelompok <strong>{A, B} dianggap SAMA dengan {B, A}</strong>. Contoh: Memilih anggota tim, memilih pasangan tersangka, mencampur sampel kimia.</p>
+                        </div>
+                        <div class="math-box p-4 rounded-r-xl font-mono text-xs sm:text-sm text-amber-200">
+                            <strong>Kombinasi r unsur dari n unsur:</strong><br>
+                            ₙCᵣ = n! / [ r! × (n - r)! ]
+                        </div>
+                        <div class="bg-noir-950 border border-slate-800 rounded-xl p-3.5">
+                            <p class="text-xs font-bold text-emerald-400 uppercase mb-1">Contoh Kasus Detektif:</p>
+                            <p class="text-xs sm:text-sm">Memilih 2 detektif dari 4 kandidat untuk menyelidiki TKP:<br>
+                            <span class="font-mono text-amber-300">₄C₂ = 4! / (2! × 2!) = (4 × 3) / 2 = 6 pasangan.</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Modal -->
+                <div class="p-4 border-t border-slate-800 flex justify-end">
+                    <button onclick="toggleClueBook(false)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+                        Tutup & Lanjutkan Investigasi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Game Over jika Nyawa Habis -->
+        <div id="modal-gameover" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-noir-900 border border-rose-500/50 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl animate-fade-in">
+                <div class="w-16 h-16 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                    <i class="fa-solid fa-skull-crossbones"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-white mb-2">Jejak Pelaku Menghilang!</h3>
+                <p class="text-sm text-slate-300 mb-6">
+                    Kesempatan investigasi Anda telah habis karena terlalu banyak kesalahan analisis kode. Pelajari kembali <strong>Buku Saku Materi</strong> dan ulangi investigasi dari awal!
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="document.getElementById('modal-gameover').classList.add('hidden'); toggleClueBook(true);" class="px-5 py-2.5 rounded-xl border border-amber-500/50 text-amber-300 text-sm font-semibold hover:bg-amber-500/10 transition cursor-pointer">
+                        Baca Buku Saku
+                    </button>
+                    <button onclick="resetGame()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition cursor-pointer">
+                        Ulangi Investigasi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- JavaScript Game Engine -->
+        <script>
+            // Data Profil 5 Tersangka Utama + Potret SVG Karakter Noir
+            const suspectsData = [
+                {
+                    name: "Lady Evelyn",
+                    role: "Keponakan & Pewaris",
+                    color: "text-purple-400",
+                    bg: "bg-purple-500/10 border-purple-500/30",
+                    motive: "Terlilit utang judi dan merasa berhak atas berlian keluarga.",
+                    avatarSvg: `
+                        <svg viewBox="0 0 80 80" class="w-14 h-14 rounded-xl bg-slate-900 border border-purple-500/40 shrink-0">
+                            <circle cx="40" cy="40" r="38" fill="#1e1b4b"/>
+                            <path d="M22 72 Q40 52 58 72" fill="#6b21a8"/>
+                            <circle cx="40" cy="36" r="14" fill="#fde68a"/>
+                            <path d="M25 34 Q40 16 55 34 Q56 46 52 50 L28 50 Q24 46 25 34 Z" fill="#312e81"/>
+                            <circle cx="40" cy="37" r="12" fill="#fed7aa"/>
+                            <polygon points="30,22 35,14 40,20 45,14 50,22" fill="#fbbf24"/>
+                            <circle cx="36" cy="36" r="1.5" fill="#1e293b"/>
+                            <circle cx="44" cy="36" r="1.5" fill="#1e293b"/>
+                            <path d="M37 42 Q40 44 43 42" stroke="#be123c" stroke-width="1.5" fill="none"/>
+                        </svg>`
+                },
+                {
+                    name: "Dr. Julian",
+                    role: "Kurator Museum",
+                    color: "text-sky-400",
+                    bg: "bg-sky-500/10 border-sky-500/30",
+                    motive: "Ahli replika permata; satu-satunya yang tahu cara membuka kotak kaca.",
+                    avatarSvg: `
+                        <svg viewBox="0 0 80 80" class="w-14 h-14 rounded-xl bg-slate-900 border border-sky-500/40 shrink-0">
+                            <circle cx="40" cy="40" r="38" fill="#0c4a6e"/>
+                            <path d="M20 74 Q40 52 60 74" fill="#0369a1"/>
+                            <polygon points="36,54 44,54 40,68" fill="#f8fafc"/>
+                            <circle cx="40" cy="36" r="13" fill="#fed7aa"/>
+                            <path d="M27 32 Q40 18 53 32" fill="#334155"/>
+                            <rect x="31" y="33" width="7" height="5" rx="1" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+                            <rect x="42" y="33" width="7" height="5" rx="1" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+                            <line x1="38" y1="35" x2="42" y2="35" stroke="#38bdf8" stroke-width="1.5"/>
+                            <path d="M37 43 L43 43" stroke="#1e293b" stroke-width="1.5"/>
+                        </svg>`
+                },
+                {
+                    name: "Chef Marco",
+                    role: "Kepala Koki Mansion",
+                    color: "text-emerald-400",
+                    bg: "bg-emerald-500/10 border-emerald-500/30",
+                    motive: "Mengenal seluruh lorong rahasia dapur menuju ruang bawah tanah.",
+                    avatarSvg: `
+                        <svg viewBox="0 0 80 80" class="w-14 h-14 rounded-xl bg-slate-900 border border-emerald-500/40 shrink-0">
+                            <circle cx="40" cy="40" r="38" fill="#064e3b"/>
+                            <path d="M20 74 Q40 52 60 74" fill="#f8fafc"/>
+                            <circle cx="40" cy="38" r="13" fill="#fdba74"/>
+                            <path d="M28 26 Q25 12 40 14 Q55 12 52 26 Z" fill="#ffffff"/>
+                            <rect x="29" y="24" width="22" height="5" fill="#e2e8f0"/>
+                            <circle cx="35" cy="37" r="1.5" fill="#1e293b"/>
+                            <circle cx="45" cy="37" r="1.5" fill="#1e293b"/>
+                            <path d="M34 43 Q40 40 46 43" stroke="#451a03" stroke-width="2.5" fill="none"/>
+                        </svg>`
+                },
+                {
+                    name: "Baron Viktor",
+                    role: "Kolektor Saingan",
+                    color: "text-amber-400",
+                    bg: "bg-amber-500/10 border-amber-500/30",
+                    motive: "Pernah ditolak mentah-mentah saat menawar berlian tersebut.",
+                    avatarSvg: `
+                        <svg viewBox="0 0 80 80" class="w-14 h-14 rounded-xl bg-slate-900 border border-amber-500/40 shrink-0">
+                            <circle cx="40" cy="40" r="38" fill="#451a03"/>
+                            <path d="M18 74 Q40 52 62 74" fill="#1e293b"/>
+                            <circle cx="40" cy="38" r="13" fill="#fed7aa"/>
+                            <ellipse cx="40" cy="24" rx="22" ry="4" fill="#0f172a"/>
+                            <rect x="30" y="12" width="20" height="12" fill="#0f172a"/>
+                            <circle cx="44" cy="37" r="4" fill="none" stroke="#fbbf24" stroke-width="1.2"/>
+                            <circle cx="35" cy="37" r="1.5" fill="#1e293b"/>
+                            <path d="M36 44 Q40 42 44 44" stroke="#1e293b" stroke-width="1.5" fill="none"/>
+                        </svg>`
+                },
+                {
+                    name: "Nona Clara",
+                    role: "Sekretaris Pribadi",
+                    color: "text-rose-400",
+                    bg: "bg-rose-500/10 border-rose-500/30",
+                    motive: "Memegang akses jadwal Lord Arthur dan letak panel listrik mansion.",
+                    avatarSvg: `
+                        <svg viewBox="0 0 80 80" class="w-14 h-14 rounded-xl bg-slate-900 border border-rose-500/40 shrink-0">
+                            <circle cx="40" cy="40" r="38" fill="#4c0519"/>
+                            <path d="M22 74 Q40 52 58 74" fill="#9f1239"/>
+                            <circle cx="40" cy="36" r="13" fill="#fed7aa"/>
+                            <path d="M27 35 Q32 20 40 22 Q48 20 53 35" fill="#78350f"/>
+                            <circle cx="36" cy="36" r="1.5" fill="#1e293b"/>
+                            <circle cx="44" cy="36" r="1.5" fill="#1e293b"/>
+                            <path d="M37 42 Q40 44 43 42" stroke="#be123c" stroke-width="1.5" fill="none"/>
+                        </svg>`
+                }
+            ];
+
+            // Data 4 Babak TKP + Ilustrasi Visual SVG Khusus Tiap Babak
+            const tkpData = [
+                {
+                    id: 1,
+                    topic: "FAKTORIAL (n!)",
+                    subtitle: "Babak 1 • Ruang Panel Listrik",
+                    title: "Sabotase Kabel & Rekaman CCTV",
+                    icon: "fa-bolt",
+                    speakerName: "Kesaksian Kepala Pelayan Sebastian:",
+                    speakerIcon: "fa-user-tie",
+                    dialogue: "\"Pelaku mencabut 5 sekring kabel berwarna di kotak panel ini untuk memadamkan lampu aula. Jika kita salah urutan memasangnya kembali, sistem cadangan rekaman CCTV akan terformat otomatis!\"",
+                    visualSvg: `
+                        <svg viewBox="0 0 700 175" class="w-full h-auto rounded-xl">
+                            <rect width="700" height="175" fill="#080c14"/>
+                            <rect x="110" y="16" width="480" height="143" rx="10" fill="#131a29" stroke="#334155" stroke-width="2"/>
+                            <text x="350" y="38" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">PANEL SEKERING UTAMA (5 SLOT BERJAJAR)</text>
+                            <!-- 5 Slot Sekring Berwarna -->
+                            <g transform="translate(150, 52)">
+                                <rect x="0" y="0" width="64" height="86" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+                                <rect x="22" y="14" width="20" height="44" rx="3" fill="#ef4444"/>
+                                <text x="32" y="75" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="10">MERAH</text>
+                            </g>
+                            <g transform="translate(234, 52)">
+                                <rect x="0" y="0" width="64" height="86" rx="6" fill="#0f172a" stroke="#3b82f6" stroke-width="2"/>
+                                <rect x="22" y="14" width="20" height="44" rx="3" fill="#3b82f6"/>
+                                <text x="32" y="75" text-anchor="middle" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="10">BIRU</text>
+                            </g>
+                            <g transform="translate(318, 52)">
+                                <rect x="0" y="0" width="64" height="86" rx="6" fill="#0f172a" stroke="#eab308" stroke-width="2"/>
+                                <rect x="22" y="14" width="20" height="44" rx="3" fill="#eab308"/>
+                                <text x="32" y="75" text-anchor="middle" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="10">KUNING</text>
+                            </g>
+                            <g transform="translate(402, 52)">
+                                <rect x="0" y="0" width="64" height="86" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                                <rect x="22" y="14" width="20" height="44" rx="3" fill="#10b981"/>
+                                <text x="32" y="75" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="10">HIJAU</text>
+                            </g>
+                            <g transform="translate(486, 52)">
+                                <rect x="0" y="0" width="64" height="86" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+                                <rect x="22" y="14" width="20" height="44" rx="3" fill="#64748b"/>
+                                <text x="32" y="75" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="10">HITAM</text>
+                            </g>
+                        </svg>`,
+                    story: "Di dalam kotak panel listrik terdapat 5 slot sekring berjajar dari kiri ke kanan untuk 5 kabel berwarna (Merah, Biru, Kuning, Hijau, Hitam). Untuk mereset sistem keamanan dan memulihkan rekaman CCTV koridor, komputer keamanan meminta jumlah seluruh kemungkinan urutan pemasangan ke-5 sekring tersebut.",
+                    question: "Berapa banyak susunan urutan berbeda yang mungkin dibuat untuk memasang ke-5 sekring kabel tersebut?",
+                    hint: "Semua 5 sekring dipasang berjajar tanpa ada yang tersisa. Gunakan konsep Faktorial: n! = 5!",
+                    options: [
+                        { label: "25 susunan", value: 25 },
+                        { label: "60 susunan", value: 60 },
+                        { label: "120 susunan", value: 120 },
+                        { label: "240 susunan", value: 240 }
+                    ],
+                    correctValue: 120,
+                    clueUnlocked: "Bukti TKP 1: CCTV koridor pulih! Terlihat siluet pelaku berlari menuju Ruang Kerja Lord Arthur membawa map sekretariat.",
+                    explanation: `
+                        <p>• Terdapat <strong>5 sekring kabel</strong> berbeda yang seluruhnya akan dipasang berjajar.</p>
+                        <p>• Banyaknya cara menyusun <em>n</em> objek berbeda adalah <strong>n!</strong></p>
+                        <p>• Perhitungan: <strong>5! = 5 × 4 × 3 × 2 × 1 = 120 susunan</strong>.</p>
+                    `
+                },
+                {
+                    id: 2,
+                    topic: "PERMUTASI BIASA (ₙPᵣ)",
+                    subtitle: "Babak 2 • Brankas Ruang Kerja Lord Arthur",
+                    title: "Kode Sandi Kartu Angka",
+                    icon: "fa-vault",
+                    speakerName: "Kesaksian Lady Evelyn:",
+                    speakerIcon: "fa-crown",
+                    dialogue: "\"Aku sempat mengintip dari balik pintu ruang kerja sebelum lampu padam! Seseorang sedang buru-buru menekan 3 tombol angka pada brankas Lord Arthur menggunakan kartu petunjuk yang biasa disimpan di meja sekretaris.\"",
+                    visualSvg: `
+                        <svg viewBox="0 0 700 175" class="w-full h-auto rounded-xl">
+                            <rect width="700" height="175" fill="#080c14"/>
+                            <!-- 5 Kartu Angka di Meja -->
+                            <text x="200" y="34" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="11">5 KARTU ANGKA DI MEJA</text>
+                            <g transform="translate(55, 50)">
+                                <rect x="0" y="0" width="48" height="68" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                                <text x="24" y="42" text-anchor="middle" fill="#fbbf24" font-family="Cinzel, serif" font-size="24" font-weight="bold">1</text>
+                            </g>
+                            <g transform="translate(115, 50)">
+                                <rect x="0" y="0" width="48" height="68" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                                <text x="24" y="42" text-anchor="middle" fill="#fbbf24" font-family="Cinzel, serif" font-size="24" font-weight="bold">3</text>
+                            </g>
+                            <g transform="translate(175, 50)">
+                                <rect x="0" y="0" width="48" height="68" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                                <text x="24" y="42" text-anchor="middle" fill="#fbbf24" font-family="Cinzel, serif" font-size="24" font-weight="bold">5</text>
+                            </g>
+                            <g transform="translate(235, 50)">
+                                <rect x="0" y="0" width="48" height="68" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                                <text x="24" y="42" text-anchor="middle" fill="#fbbf24" font-family="Cinzel, serif" font-size="24" font-weight="bold">7</text>
+                            </g>
+                            <g transform="translate(295, 50)">
+                                <rect x="0" y="0" width="48" height="68" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                                <text x="24" y="42" text-anchor="middle" fill="#fbbf24" font-family="Cinzel, serif" font-size="24" font-weight="bold">9</text>
+                            </g>
+                            <!-- Panah -->
+                            <path d="M365 85 L405 85" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+                            <!-- Brankas Digital 3 Digit -->
+                            <rect x="425" y="25" width="220" height="125" rx="12" fill="#131a29" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="535" y="48" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">PIN BRANKAS (3 DIGIT)</text>
+                            <rect x="452" y="64" width="46" height="56" rx="6" fill="#090d16" stroke="#f59e0b"/>
+                            <text x="475" y="100" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="22">?</text>
+                            <rect x="512" y="64" width="46" height="56" rx="6" fill="#090d16" stroke="#f59e0b"/>
+                            <text x="535" y="100" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="22">?</text>
+                            <rect x="572" y="64" width="46" height="56" rx="6" fill="#090d16" stroke="#f59e0b"/>
+                            <text x="595" y="100" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="22">?</text>
+                        </svg>`,
+                    story: "Di atas meja kerja ditemukan 5 kartu angka ganjil milik Lord Arthur: {1, 3, 5, 7, 9}. Serbuk forensik menunjukkan hanya 3 angka berbeda yang ditekan pelaku pada keypad brankas untuk membuka dokumen denah ruang penyimpanan.",
+                    question: "Berapa banyak kemungkinan kode PIN 3 angka berbeda yang dapat disusun dari 5 kartu angka tersebut?",
+                    hint: "Kode PIN sangat memperhatikan urutan (135 berbeda dengan 531). Gunakan rumus Permutasi: ₅P₃ = 5! / (5 - 3)!",
+                    options: [
+                        { label: "10 kemungkinan", value: 10 },
+                        { label: "20 kemungkinan", value: 20 },
+                        { label: "60 kemungkinan", value: 60 },
+                        { label: "125 kemungkinan", value: 125 }
+                    ],
+                    correctValue: 60,
+                    clueUnlocked: "Bukti TKP 2: Brankas terbuka! Hanya orang dalam yang memiliki akses kode kartu Lord Arthur (Nona Clara sangat dicurigai), sementara Baron Viktor dipastikan tidak tahu kode ini.",
+                    explanation: `
+                        <p>• Tersedia <strong>n = 5 angka</strong> (1, 3, 5, 7, 9) dan dipilih <strong>r = 3 angka</strong> berbeda.</p>
+                        <p>• Karena urutan angka pada PIN berpengaruh, gunakan <strong>Permutasi</strong>:</p>
+                        <p>• <strong>₅P₃ = 5! / (5 - 3)! = (5 × 4 × 3 × 2!) / 2! = 60 kemungkinan</strong>.</p>
+                    `
+                },
+                {
+                    id: 3,
+                    topic: "PERMUTASI SIKLIS",
+                    subtitle: "Babak 3 • Ruang Perjamuan Bundar",
+                    title: "Posisi Duduk Meja VIP",
+                    icon: "fa-utensils",
+                    speakerName: "Kesaksian Chef Marco:",
+                    speakerIcon: "fa-kitchen-set",
+                    dialogue: "\"Saat saya menyajikan hidangan penutup di meja bundar VIP, ada 6 orang di sana (Lord Arthur dan kelima tamu). Saya ingat betul Baron Viktor dan Dr. Julian duduk berdampingan karena asyik berdebat soal keaslian berlian!\"",
+                    visualSvg: `
+                        <svg viewBox="0 0 700 185" class="w-full h-auto rounded-xl">
+                            <rect width="700" height="185" fill="#080c14"/>
+                            <!-- Meja Bundar Tengah -->
+                            <circle cx="350" cy="95" r="46" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+                            <text x="350" y="92" text-anchor="middle" fill="#fcd34d" font-family="Cinzel, serif" font-size="11" font-weight="bold">MEJA VIP</text>
+                            <text x="350" y="106" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">6 ORANG</text>
+                            <!-- Kelompok Berdampingan (Viktor & Julian) di Atas -->
+                            <rect x="275" y="12" width="150" height="30" rx="15" fill="#0284c7" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 2"/>
+                            <text x="350" y="31" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-size="10" font-weight="bold">Viktor & Julian (1 Grup)</text>
+                            <!-- 4 Kursi Lainnya -->
+                            <circle cx="268" cy="75" r="14" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+                            <text x="268" y="79" text-anchor="middle" fill="#cbd5e1" font-size="9">Arthur</text>
+                            <circle cx="432" cy="75" r="14" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+                            <text x="432" y="79" text-anchor="middle" fill="#cbd5e1" font-size="9">Evelyn</text>
+                            <circle cx="285" cy="142" r="14" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+                            <text x="285" y="146" text-anchor="middle" fill="#cbd5e1" font-size="9">Marco</text>
+                            <circle cx="415" cy="142" r="14" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+                            <text x="415" y="146" text-anchor="middle" fill="#cbd5e1" font-size="9">Clara</text>
+                        </svg>`,
+                    story: "Untuk merekonstruksi siapa yang duduk paling dekat dengan kotak kaca berlian sebelum lampu padam, detektif perlu menghitung seluruh kemungkinan susunan duduk melingkar ke-6 orang tersebut dengan syarat Baron Viktor dan Dr. Julian selalu duduk berdampingan.",
+                    question: "Berapa banyak susunan posisi duduk melingkar yang mungkin terjadi jika Baron Viktor dan Dr. Julian selalu berdampingan?",
+                    hint: "Anggap Baron Viktor dan Dr. Julian sebagai 1 kelompok (sehingga total ada 5 unsur melingkar). Gunakan (5 - 1)! lalu kalikan 2! karena keduanya bisa bertukar posisi.",
+                    options: [
+                        { label: "120 cara", value: 120 },
+                        { label: "240 cara", value: 240 },
+                        { label: "480 cara", value: 480 },
+                        { label: "720 cara", value: 720 }
+                    ],
+                    correctValue: 240,
+                    clueUnlocked: "Bukti TKP 3: Rekonstruksi posisi duduk membuktikan Dr. Julian duduk tepat di samping kotak kaca berlian saat lampu padam!",
+                    explanation: `
+                        <p>• Karena Baron Viktor dan Dr. Julian selalu berdampingan, keduanya dihitung sebagai <strong>1 kesatuan</strong>, sehingga total unsur melingkar menjadi <strong>n = 5</strong>.</p>
+                        <p>• Permutasi siklis 5 unsur: <strong>(5 - 1)! = 4! = 24 cara</strong>.</p>
+                        <p>• Posisi Baron Viktor dan Dr. Julian dapat bertukar tempat sebanyak <strong>2! = 2 cara</strong>.</p>
+                        <p>• Total susunan = <strong>24 × 2 = 240 cara</strong>.</p>
+                    `
+                },
+                {
+                    id: 4,
+                    topic: "KOMBINASI (ₙCᵣ)",
+                    subtitle: "Babak 4 • Ruang Penyimpanan Bawah Tanah",
+                    title: "Jejak Komplotan Pintu Ganda",
+                    icon: "fa-door-closed",
+                    speakerName: "Rekaman Audio Sensor Gerak:",
+                    speakerIcon: "fa-microphone-lines",
+                    dialogue: "\"Pintu brankas bawah tanah hanya bisa dibuka jika dua tuas di sisi kiri dan kanan ditarik bersamaan oleh 2 orang. Sensor suara menangkap langkah kaki 2 orang masuk ke sini tepat 1 menit setelah lampu menyala!\"",
+                    visualSvg: `
+                        <svg viewBox="0 0 700 175" class="w-full h-auto rounded-xl">
+                            <rect width="700" height="175" fill="#080c14"/>
+                            <!-- 5 Tersangka di Kiri -->
+                            <text x="165" y="32" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="11">5 TERSANGKA UTAMA</text>
+                            <circle cx="85" cy="70" r="18" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+                            <text x="85" y="74" text-anchor="middle" fill="#e9d5ff" font-size="9">Evelyn</text>
+                            <circle cx="135" cy="70" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text x="135" y="74" text-anchor="middle" fill="#bae6fd" font-size="9">Julian</text>
+                            <circle cx="185" cy="70" r="18" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+                            <text x="185" y="74" text-anchor="middle" fill="#a7f3d0" font-size="9">Marco</text>
+                            <circle cx="235" cy="70" r="18" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text x="235" y="74" text-anchor="middle" fill="#fde68a" font-size="9">Viktor</text>
+                            <circle cx="160" cy="118" r="18" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
+                            <text x="160" y="122" text-anchor="middle" fill="#fecdd3" font-size="9">Clara</text>
+                            <!-- Panah Pilihan -->
+                            <path d="M295 88 L355 88" stroke="#f59e0b" stroke-width="3"/>
+                            <text x="325" y="76" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="10">PILIH 2</text>
+                            <!-- Pintu Brankas Ganda -->
+                            <rect x="380" y="24" width="250" height="128" rx="10" fill="#131a29" stroke="#f43f5e" stroke-width="2"/>
+                            <text x="505" y="48" text-anchor="middle" fill="#fda4af" font-family="JetBrains Mono, monospace" font-size="11" font-weight="bold">PINTU TUAS GANDA (2 ORANG)</text>
+                            <circle cx="455" cy="96" r="24" fill="#090d16" stroke="#f59e0b" stroke-width="2"/>
+                            <text x="455" y="100" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">ORANG 1</text>
+                            <circle cx="555" cy="96" r="24" fill="#090d16" stroke="#f59e0b" stroke-width="2"/>
+                            <text x="555" y="100" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">ORANG 2</text>
+                        </svg>`,
+                    story: "Dari 5 tersangka utama di ruang VIP (Lady Evelyn, Dr. Julian, Chef Marco, Baron Viktor, dan Nona Clara), bukti rekaman suara memastikan ada 2 orang yang bekerja sama sebagai komplotan untuk menyembunyikan berlian curian.",
+                    question: "Berapa banyak kemungkinan pasangan komplotan (2 orang) yang dapat terbentuk dari 5 tersangka tersebut?",
+                    hint: "Memilih pasangan komplotan (misal: Julian & Clara sama dengan Clara & Julian) tidak memperhatikan urutan. Gunakan rumus Kombinasi: ₅C₂ = 5! / (2! × 3!)",
+                    options: [
+                        { label: "10 pasangan", value: 10 },
+                        { label: "15 pasangan", value: 15 },
+                        { label: "20 pasangan", value: 20 },
+                        { label: "25 pasangan", value: 25 }
+                    ],
+                    correctValue: 10,
+                    clueUnlocked: "Bukti TKP 4: Terkonfirmasi pencurian dilakukan oleh 2 orang komplotan: satu eksekutor ruang kaca (Dr. Julian) dan satu pemegang akses kode/listrik (Nona Clara)!",
+                    explanation: `
+                        <p>• Memilih <strong>r = 2 orang</strong> dari <strong>n = 5 tersangka</strong> tanpa memperhatikan urutan, sehingga menggunakan <strong>Kombinasi</strong>.</p>
+                        <p>• <strong>₅C₂ = 5! / [ 2! × (5 - 2)! ] = (5 × 4 × 3!) / (2 × 1 × 3!)</strong></p>
+                        <p>• <strong>₅C₂ = 20 / 2 = 10 pasangan</strong>.</p>
+                    `
+                }
+            ];
+
+            // State Aplikasi
+            let gameState = {
+                playerName: "",
+                playerClass: "",
+                currentTkpIndex: 0,
+                score: 0,
+                lives: 3,
+                hintUsed: false,
+                tkpSolved: false,
+                ratings: {
+                    faktorial: 0,
+                    permutasi: 0,
+                    kombinasi: 0
+                }
+            };
+
+            // Inisialisasi Bintang Refleksi & Potret Tersangka saat load
+            window.onload = function() {
+                renderStarSelector('faktorial');
+                renderStarSelector('permutasi');
+                renderStarSelector('kombinasi');
+                renderSuspectCards('suspects-grid');
+                renderSuspectCards('modal-suspects-list');
+            };
+
+            // Render Kartu Potret Tersangka
+            function renderSuspectCards(containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
+                suspectsData.forEach(s => {
+                    const card = document.createElement('div');
+                    card.className = `bg-noir-900/95 border border-slate-800 rounded-xl p-3.5 flex items-start gap-3.5`;
+                    card.innerHTML = `
+                        ${s.avatarSvg}
+                        <div>
+                            <h4 class="font-bold text-white text-sm">${s.name}</h4>
+                            <span class="text-[11px] font-mono ${s.color} block mb-1">${s.role}</span>
+                            <p class="text-xs text-slate-400 leading-snug">${s.motive}</p>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            // Navigasi Layar
+            function showScreen(screenId) {
+                const screens = ['screen-briefing', 'screen-prologue', 'screen-investigation', 'screen-deduction', 'screen-solved', 'screen-reflection', 'screen-certificate'];
+                screens.forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                document.getElementById(screenId).classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Modal Buku Saku Materi
+            function toggleClueBook(show) {
+                const modal = document.getElementById('modal-cluebook');
+                if (show) {
+                    modal.classList.remove('hidden');
+                } else {
+                    modal.classList.add('hidden');
+                }
+            }
+
+            // Modal Tersangka
+            function toggleSuspectModal(show) {
+                const modal = document.getElementById('modal-suspects');
+                if (show) {
+                    modal.classList.remove('hidden');
+                } else {
+                    modal.classList.add('hidden');
+                }
+            }
+
+            // Switch Tab Materi di Buku Saku
+            function switchMaterialTab(tabId) {
+                document.querySelectorAll('.mat-tab-content').forEach(el => el.classList.add('hidden'));
+                document.getElementById(tabId).classList.remove('hidden');
+
+                document.querySelectorAll('.mat-tab-btn').forEach(btn => {
+                    btn.classList.remove('border-amber-500', 'text-amber-400', 'font-bold');
+                    btn.classList.add('border-transparent', 'text-slate-400', 'font-semibold');
+                });
+
+                const activeBtn = document.getElementById('btn-' + tabId);
+                activeBtn.classList.remove('border-transparent', 'text-slate-400', 'font-semibold');
+                activeBtn.classList.add('border-amber-500', 'text-amber-400', 'font-bold');
+            }
+
+            // Mulai Prolog dari Briefing
+            function startPrologue() {
+                const nameInput = document.getElementById('input-name').value.trim();
+                const classInput = document.getElementById('input-class').value.trim();
+                const errorMsg = document.getElementById('briefing-error');
+
+                if (!nameInput || !classInput) {
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                errorMsg.classList.add('hidden');
+                gameState.playerName = nameInput;
+                gameState.playerClass = classInput;
+                gameState.currentTkpIndex = 0;
+                gameState.score = 0;
+                gameState.lives = 3;
+
+                document.getElementById('prologue-detective-name').textContent = nameInput;
+                showScreen('screen-prologue');
+            }
+
+            // Masuk ke Babak 1 Investigasi setelah membaca Prolog
+            function enterInvestigationScene() {
+                document.getElementById('hud-stats').classList.remove('hidden');
+                document.getElementById('hud-stats').classList.add('flex');
+                updateHud();
+                loadTkp(0);
+                showScreen('screen-investigation');
+            }
+
+            function updateHud() {
+                document.getElementById('hud-lives').textContent = gameState.lives;
+                document.getElementById('hud-score').textContent = gameState.score;
+            }
+
+            // Memuat Konten TKP
+            function loadTkp(index) {
+                const data = tkpData[index];
+                gameState.hintUsed = false;
+                gameState.tkpSolved = false;
+
+                // Update Progress Bar
+                const progressPercent = ((index + 1) / tkpData.length) * 100;
+                document.getElementById('tkp-progress-label').textContent = `BABAK ${index + 1} DARI ${tkpData.length}`;
+                document.getElementById('tkp-topic-badge').textContent = `TOPIK: ${data.topic}`;
+                document.getElementById('tkp-progress-bar').style.width = `${progressPercent}%`;
+
+                // Update Konten Kartu, Visual Adegan & Dialog Saksi
+                document.getElementById('tkp-icon-box').innerHTML = `<i class="fa-solid ${data.icon}"></i>`;
+                document.getElementById('tkp-subtitle').textContent = data.subtitle;
+                document.getElementById('tkp-title').textContent = data.title;
+                document.getElementById('tkp-visual-scene').innerHTML = data.visualSvg;
+                document.getElementById('tkp-speaker-icon').innerHTML = `<i class="fa-solid ${data.speakerIcon}"></i>`;
+                document.getElementById('tkp-speaker-name').textContent = data.speakerName;
+                document.getElementById('tkp-dialogue-text').textContent = data.dialogue;
+                document.getElementById('tkp-story').textContent = data.story;
+                document.getElementById('tkp-question').textContent = data.question;
+                document.getElementById('tkp-hint-text').textContent = data.hint;
+
+                // Reset UI Feedback & Hint
+                document.getElementById('tkp-hint-box').classList.add('hidden');
+                document.getElementById('tkp-wrong-feedback').classList.add('hidden');
+                document.getElementById('tkp-success-feedback').classList.add('hidden');
+                document.getElementById('btn-hint').disabled = false;
+                document.getElementById('btn-hint').classList.remove('opacity-50');
+
+                // Render Opsi Jawaban
+                const optionsGrid = document.getElementById('tkp-options');
+                optionsGrid.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+
+                data.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "option-btn w-full text-left p-4 rounded-xl bg-noir-900 hover:bg-noir-800 border border-slate-700 hover:border-amber-500/60 transition flex items-center gap-3.5 group cursor-pointer";
+                    btn.onclick = () => checkAnswer(opt.value, btn);
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-lg bg-noir-800 group-hover:bg-amber-500 group-hover:text-slate-950 text-amber-400 font-mono font-bold text-sm flex items-center justify-center border border-slate-700 transition shrink-0">
+                            ${letters[idx]}
+                        </span>
+                        <span class="text-sm sm:text-base font-semibold text-slate-200 group-hover:text-white">${opt.label}</span>
+                    `;
+                    optionsGrid.appendChild(btn);
+                });
+
+                // Ubah teks tombol lanjut jika di TKP terakhir
+                const nextBtn = document.getElementById('btn-next-tkp');
+                if (index === tkpData.length - 1) {
+                    nextBtn.innerHTML = `<span>Menuju Aula Sidang Penuduhan!</span> <i class="fa-solid fa-gavel"></i>`;
+                } else {
+                    nextBtn.innerHTML = `<span>Lanjut ke Babak Berikutnya</span> <i class="fa-solid fa-arrow-right"></i>`;
+                }
+            }
+
+            // Menampilkan Petunjuk (Hint)
+            function toggleHint() {
+                const hintBox = document.getElementById('tkp-hint-box');
+                if (!gameState.hintUsed && !gameState.tkpSolved) {
+                    gameState.hintUsed = true;
+                    gameState.score = Math.max(0, gameState.score - 10);
+                    updateHud();
+                    document.getElementById('btn-hint').disabled = true;
+                    document.getElementById('btn-hint').classList.add('opacity-50');
+                }
+                hintBox.classList.remove('hidden');
+            }
+
+            // Memeriksa Jawaban Siswa
+            function checkAnswer(selectedValue, btnElement) {
+                if (gameState.tkpSolved) return;
+
+                const currentData = tkpData[gameState.currentTkpIndex];
+                const wrongBox = document.getElementById('tkp-wrong-feedback');
+                const successBox = document.getElementById('tkp-success-feedback');
+
+                if (selectedValue === currentData.correctValue) {
+                    // Jawaban Benar
+                    gameState.tkpSolved = true;
+                    gameState.score += 25;
+                    updateHud();
+
+                    wrongBox.classList.add('hidden');
+                    document.getElementById('tkp-clue-unlocked').textContent = currentData.clueUnlocked;
+                    document.getElementById('tkp-explanation').innerHTML = currentData.explanation;
+                    successBox.classList.remove('hidden');
+
+                    // Tandai tombol benar & nonaktifkan opsi lain
+                    document.querySelectorAll('.option-btn').forEach(b => {
+                        b.disabled = true;
+                        b.classList.add('opacity-50', 'cursor-not-allowed');
+                    });
+                    btnElement.classList.remove('opacity-50', 'border-slate-700', 'bg-noir-900');
+                    btnElement.classList.add('border-emerald-500', 'bg-emerald-950/60', 'ring-1', 'ring-emerald-500');
+                } else {
+                    // Jawaban Salah
+                    gameState.lives--;
+                    updateHud();
+                    btnElement.disabled = true;
+                    btnElement.classList.add('opacity-40', 'border-rose-500/60', 'bg-rose-950/30', 'cursor-not-allowed');
+                    wrongBox.classList.remove('hidden');
+
+                    if (gameState.lives <= 0) {
+                        setTimeout(() => {
+                            document.getElementById('modal-gameover').classList.remove('hidden');
+                        }, 400);
+                    }
+                }
+            }
+
+            // Lanjut ke TKP berikutnya atau ke Babak Klimaks Penuduhan
+            function nextTkp() {
+                if (gameState.currentTkpIndex < tkpData.length - 1) {
+                    gameState.currentTkpIndex++;
+                    loadTkp(gameState.currentTkpIndex);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    // Semua TKP Selesai -> Tampilkan Papan Bukti untuk Menuduh Pelaku
+                    const cluesList = document.getElementById('collected-clues-list');
+                    cluesList.innerHTML = '';
+                    tkpData.forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = "flex items-start gap-2.5 bg-noir-900/90 p-3 rounded-lg border border-slate-800";
+                        li.innerHTML = `
+                            <i class="fa-solid fa-check-circle text-emerald-400 mt-0.5 shrink-0"></i>
+                            <span>${item.clueUnlocked}</span>
+                        `;
+                        cluesList.appendChild(li);
+                    });
+                    document.getElementById('accuse-wrong-box').classList.add('hidden');
+                    showScreen('screen-deduction');
+                }
+            }
+
+            // Proses Penuduhan Pelaku di Babak Klimaks
+            function submitAccusation(choice, btnElement) {
+                const wrongBox = document.getElementById('accuse-wrong-box');
+                if (choice === 'correct') {
+                    wrongBox.classList.add('hidden');
+                    document.getElementById('solved-score-preview').textContent = `${gameState.score} Poin`;
+                    showScreen('screen-solved');
+                } else {
+                    gameState.score = Math.max(0, gameState.score - 5);
+                    updateHud();
+                    btnElement.disabled = true;
+                    btnElement.classList.add('opacity-50', 'border-rose-500/60', 'bg-rose-950/30', 'cursor-not-allowed');
+                    wrongBox.classList.remove('hidden');
+                }
+            }
+
+            // Menuju Layar Refleksi
+            function goToReflection() {
+                showScreen('screen-reflection');
+            }
+
+            // Render Bintang Penilaian Mandiri di Halaman Refleksi
+            function renderStarSelector(topic) {
+                const container = document.querySelector(`[data-topic="${topic}"]`);
+                container.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const starBtn = document.createElement('button');
+                    starBtn.type = 'button';
+                    starBtn.className = 'text-xl text-slate-600 hover:text-amber-400 transition cursor-pointer focus:outline-none';
+                    starBtn.innerHTML = '<i class="fa-solid fa-star"></i>';
+                    starBtn.onclick = () => setRating(topic, i);
+                    container.appendChild(starBtn);
+                }
+            }
+
+            function setRating(topic, value) {
+                gameState.ratings[topic] = value;
+                const container = document.querySelector(`[data-topic="${topic}"]`);
+                const stars = container.querySelectorAll('button');
+                stars.forEach((btn, idx) => {
+                    if (idx < value) {
+                        btn.classList.remove('text-slate-600');
+                        btn.classList.add('text-amber-400');
+                    } else {
+                        btn.classList.remove('text-amber-400');
+                        btn.classList.add('text-slate-600');
+                    }
+                });
+            }
+
+            // Menerbitkan Sertifikat Akhir
+            function generateCertificate() {
+                const q1 = document.getElementById('refl-q1').value.trim();
+                const q2 = document.getElementById('refl-q2').value.trim();
+                const errorBox = document.getElementById('reflection-error');
+
+                if (
+                    gameState.ratings.faktorial === 0 ||
+                    gameState.ratings.permutasi === 0 ||
+                    gameState.ratings.kombinasi === 0 ||
+                    !q1 || !q2
+                ) {
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                errorBox.classList.add('hidden');
+
+                // Tentukan Gelar Detektif berdasarkan Skor
+                let rank = "Junior Investigator";
+                if (gameState.score >= 95) rank = "Grandmaster Detective";
+                else if (gameState.score >= 75) rank = "Senior Detective";
+                else if (gameState.score >= 50) rank = "Field Investigator";
+
+                const today = new Date().toLocaleDateString('id-ID', {
+                    day: 'numeric', month: 'long', year: 'numeric'
+                });
+
+                document.getElementById('cert-name').textContent = gameState.playerName;
+                document.getElementById('cert-class').textContent = `Kelas / Kelompok: ${gameState.playerClass}`;
+                document.getElementById('cert-score').textContent = `${gameState.score} Poin`;
+                document.getElementById('cert-rank').textContent = rank;
+                document.getElementById('cert-date').textContent = today;
+                document.getElementById('cert-q1').textContent = `"${q1}"`;
+                document.getElementById('cert-q2').textContent = `"${q2}"`;
+
+                document.getElementById('hud-stats').classList.add('hidden');
+                showScreen('screen-certificate');
+            }
+
+            // Reset Game
+            function resetGame() {
+                document.getElementById('modal-gameover').classList.add('hidden');
+                document.getElementById('hud-stats').classList.add('hidden');
+                gameState.score = 0;
+                gameState.lives = 3;
+                gameState.currentTkpIndex = 0;
+                showScreen('screen-briefing');
+            }
+        </script>
+    </div>
+</body>
+</html>
